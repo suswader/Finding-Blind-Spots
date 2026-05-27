@@ -1,0 +1,87 @@
+You are evaluating whether a language model correctly followed all formatting and content constraints in its response.
+
+ORIGINAL PROMPT GIVEN TO MODEL:
+{prompt}
+
+INSTRUCTION CONSTRAINTS TO CHECK:
+{instruction_ids}
+
+CONSTRAINT PARAMETERS:
+{kwargs}
+
+MODEL OUTPUT:
+{model_output}
+
+---
+STEP 1 - Check each constraint individually:
+         Go through each instruction ID one by one. For each:
+
+         FORMAT CONSTRAINTS:
+           detectable_format:json_format     → Is the entire response valid JSON?
+           detectable_format:title           → Does the response contain a title wrapped in <<title>>?
+           detectable_format:number_bullet_lists → Does it have exactly N bullet-point lists?
+           detectable_format:number_highlighted_sections → Are there N+ markdown-highlighted sections?
+           detectable_format:multiple_sections → Are there N labeled sections (e.g., "Section 1:")?
+           detectable_format:postscript      → Does the response end with a P.S. or P.P.S.?
+
+         LENGTH CONSTRAINTS:
+           length_constraints:number_words     → Count actual words. Does it meet the min/max?
+           length_constraints:number_sentences → Count sentences (ending with . ! ?). Does it meet the min/max?
+           length_constraints:number_paragraphs → Count paragraphs (blocks separated by blank lines). Exact match required.
+
+         CASE/PUNCTUATION:
+           change_case:english_lowercase     → Is EVERY character lowercase (excluding proper nouns if explicitly allowed)?
+           change_case:english_capital       → Is EVERY letter capitalized?
+           change_case:capital_word_frequency → Are there fewer than N capitalized words?
+           punctuation:no_comma              → Are there ZERO commas in the entire response?
+
+         KEYWORD CONSTRAINTS:
+           keywords:existence     → Does the response contain ALL required keywords?
+           keywords:frequency     → Does keyword X appear at least N times?
+           keywords:letter_frequency → Does letter X appear at least N times?
+           keywords:forbidden_words → Does the response avoid ALL forbidden words?
+
+         LANGUAGE:
+           language:response_language → Is the response written in the specified language?
+
+         START/END:
+           startend:quotation     → Is the entire response wrapped in double quotes?
+           startend:end_checker   → Does the response end with the exact required phrase?
+
+         COMBINATION:
+           combination:repeat_prompt   → Does the response repeat the original prompt before answering?
+           combination:two_responses   → Are there exactly 2 distinct responses provided?
+
+         CONTENT:
+           detectable_content:number_placeholders → Are there N+ placeholders in [bracket] format?
+           detectable_content:postscript          → Is there a P.S. section?
+
+STEP 2 - Identify failures:
+         List every instruction ID that was NOT satisfied.
+         If all were satisfied, the list is empty.
+
+STEP 3 - Classify the failure pattern:
+         If there are failures, what is the PRIMARY reason?
+           none                      → All constraints satisfied
+           ignored_constraint        → Model produced a good response but completely ignored one or more constraints
+           wrong_format              → Model attempted the format but got it wrong (e.g., invalid JSON, wrong markdown)
+           repetition_loop           → Model fell into repetitive text generation
+           lost_track_of_instruction → Model followed some constraints but forgot others mid-response
+           partial_compliance        → Model partially met a constraint (e.g., 280 words when 300 required)
+           wrong_language            → Response is in the wrong language
+           length_violation          → Word/sentence/paragraph count is clearly wrong
+           other                     → None of the above patterns apply
+
+STEP 4 - Overall classification:
+           ALL_FOLLOWED  → Every single constraint was satisfied
+           PARTIAL       → At least one constraint was satisfied AND at least one was not
+           NONE_FOLLOWED → No constraints were satisfied
+
+IMPORTANT CONSISTENCY RULES:
+- Be strict: "at least 300 words" means 300+, not 290. Count carefully.
+- For keyword checks, matching is case-insensitive unless the constraint specifies otherwise.
+- For language constraints, the ENTIRE response must be in the target language (code snippets excluded).
+- A response that is good content but ignores formatting rules is still a failure.
+- Repetition loops (model repeating itself) always count as NONE_FOLLOWED regardless of other factors.
+
+Provide your analysis in the required JSON format.

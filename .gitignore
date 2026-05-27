@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# OS noise
+.DS_Store
+
+# Local-only files (not for public repo)
+image_generator.py
+journey.md
+Papers/
+final-cell.py
+readme-md.md
+CLAUDE.md
+download_from_huggingface.py
+
+# Local model snapshots (large)
+Qwen3.5-2B-Base/
+sarvam-1/
+Llama-3.2-3B/
